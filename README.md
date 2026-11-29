@@ -45,15 +45,99 @@ Ne cdo hap zgjidhet nje mundesi e pershtatshme e alokimit, duke synuar shperndar
 
 Gjithashtu, projekti perfshin planifikimin proaktiv te furnizimit bazuar ne parashikimin e mungesave te resurseve.
 
+### Analiza e Kompleksitetit - Greedy Algorithm
+
+Le te jene:
+- V = Numri i planeteve.
+- E = Numri i rrugeve.
+
+Algoritmi Greedy perdoret per alokimin e resurseve dhe planifikimin proaktiv te furnizimit.
+
+**Kompleksiteti kohor:**
+
+O(V + E log V)
+
+Ky kompleksitet perfshin identifikimin e planeteve me teprice dhe deficit, kontrollimin e rrugeve dhe renditjen e rrugeve te disponueshme sipas destinacionit.
+
+**Kompleksiteti hapesinor:**
+
+O(V + E)
+
+Hapesira perdoret per ruajtjen e tepricave, deficiteve, rrugeve te organizuara sipas destinacionit dhe rezultateve te alokimit.
+
+I njejti kompleksitet asimptotik vlen edhe per funksionin e planifikimit proaktiv te furnizimit.
+
 ### 3. Dynamic Programming - Perzgjedhja e Infrastruktures
 
 Per perzgjedhjen e infrastruktures perdoret teknika Dynamic Programming, konkretisht problemi 0/1 Knapsack.
 
 Algoritmi zgjedh kombinimin e objekteve infrastrukturore qe maksimizon vleren strategjike brenda buxhetit te caktuar.
 
+### Analiza e Kompleksitetit - Dynamic Programming (0/1 Knapsack)
+
+Le te jene:
+- n = Numri i objekteve infrastrukturore.
+- B = Buxheti maksimal.
+
+Algoritmi perdor programimin dinamik per te gjetur kombinimin e infrastruktures me vleren me te madhe brenda buxhetit.
+
+**Kompleksiteti kohor:**
+
+O(n * B)
+
+Algoritmi shqyrton mundesite per secilin objekt dhe per vlerat e buxhetit.
+
+**Kompleksiteti hapesinor:**
+
+O(n * B)
+
+Tabela e programimit dinamik ruan rezultatet e llogaritjeve per kombinimet e mundshme te objekteve dhe buxhetit.
+
+### Analiza e Kompleksitetit - Dijkstra
+
+Le te jene:
+- V = Numri i planeteve (nyjeve).
+- E = Numri i rrugeve (lidhjeve).
+
+Algoritmi Dijkstra perdor nje priority queue (min-heap) per te zgjedhur planetin me koston me te vogel.
+
+**Kompleksiteti kohor:**
+
+O((V + E) log V)
+
+Ky kompleksitet vjen nga perdorimi i min-heap gjate eksplorimit te nyjeve dhe rrugeve.
+
+**Kompleksiteti hapesinor:**
+
+O(V + E)
+
+Nevojitet hapesire per strukturat qe ruajne nyjet, rruget, distancat dhe paraardhesit gjate kerkimit.
+
 ### Planifikimi i Misioneve
 
 Planifikimi i misioneve perdor nje qasje greedy, ku misionet renditen sipas prioritetit dhe afatit kohor. Per secilin mision kontrollohen kapaciteti, karburanti, aftesite dhe disponueshmeria e anijeve kozmike.
+
+### Analiza e Kompleksitetit - Mission Scheduling
+
+Le te jene:
+- M = Numri i misioneve.
+- S = Numri i anijeve kozmike.
+- V = Numri i planeteve.
+- E = Numri i rrugeve.
+
+Algoritmi i planifikimit te misioneve i rendit misionet sipas prioritetit dhe afatit kohor. Per secilin mision kontrollon anijet kozmike dhe kerkon rrugen e pershtatshme.
+
+**Kompleksiteti kohor:**
+
+O(M log M + M(S + (V + E) log V))
+
+Renditja e misioneve kerkon O(M log M), ndersa per secilin mision kontrollohen anijet kozmike dhe kerkohet rruga me algoritmin Dijkstra.
+
+**Kompleksiteti hapesinor:**
+
+O(V + E + S + M)
+
+Hapesira perdoret per strukturat e kerkimit te rruges, listat e anijeve kandidate dhe ruajtjen e misioneve te planifikuara.
 
 ## Struktura e Projektit
 
@@ -216,3 +300,4 @@ Chronos Nexus demonstron perdorimin e algoritmeve dhe strukturave te te dhenave 
 Projekti kombinon algoritme te ndryshme per planifikimin e rrugeve, alokimin e resurseve, planifikimin e misioneve dhe perzgjedhjen e infrastruktures.
 
 Gjithashtu, benchmark-et dhe testet automatike mundesojne vleresimin e funksionalitetit dhe performancës se sistemit.
+
