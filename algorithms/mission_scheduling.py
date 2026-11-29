@@ -81,7 +81,7 @@ def is_spacecraft_suitable(spacecraft, mission, route_info, departure_time):
     return True
 
 
-def schedule_mission(galaxy, mission, departure_time):
+def schedule_mission(galaxy, mission, departure_time, failure_counts=None):
     candidate_spacecraft = []
 
     for spacecraft in galaxy.spacecraft.values():
@@ -94,13 +94,16 @@ def schedule_mission(galaxy, mission, departure_time):
             candidate_spacecraft.append(spacecraft)
 
     if not candidate_spacecraft:
+        if failure_counts is not None:
+            failure_counts["no_spacecraft"] += 1
         return None
 
     route_info = calculate_mission_route(galaxy, mission)
 
     if route_info is None:
+        if failure_counts is not None:
+            failure_counts["no_route"] += 1
         return None
-
     suitable_spacecraft = []
 
     for spacecraft in candidate_spacecraft:
@@ -113,7 +116,22 @@ def schedule_mission(galaxy, mission, departure_time):
             suitable_spacecraft.append(spacecraft)
 
     if not suitable_spacecraft:
+        if failure_counts is not None:
+            failure_counts["not_suitable"] += 1
+
+            has_enough_fuel = any(
+                spacecraft.has_enough_fuel(route_info["total_fuel"])
+                for spacecraft in candidate_spacecraft
+            )
+
+            if not has_enough_fuel:
+                failure_counts["not_enough_fuel"] += 1
+            else:
+                failure_counts["deadline_exceeded"] += 1
+
         return None
+
+    
 
     selected_spacecraft = min(
         suitable_spacecraft,
@@ -142,23 +160,39 @@ def schedule_mission(galaxy, mission, departure_time):
     }
 
 
-def schedule_missions(galaxy, missions, departure_time):
+def schedule_missions(galaxy, missions, departure_time, show_failures=True):
     sorted_missions = sorted(
         missions,
         key=lambda mission: (-mission.priority, mission.deadline)
     )
 
     scheduled_missions = []
+    failure_counts = {
+        "no_route": 0,
+        "no_spacecraft": 0,
+        "not_suitable": 0,
+        "not_enough_fuel": 0,
+        "deadline_exceeded": 0
+    }
 
     for mission in sorted_missions:
         result = schedule_mission(
             galaxy,
             mission,
-            departure_time
+            departure_time,
+            failure_counts
         )
 
         if result is not None:
             scheduled_missions.append(result)
-            departure_time = result["arrival_time"]
+
+
+    if show_failures:
+        print("\nMission scheduling failures:")
+        print(f"No spacecraft: {failure_counts['no_spacecraft']}")
+        print(f"No route: {failure_counts['no_route']}")
+        print(f"Not suitable: {failure_counts['not_suitable']}")
+        print(f"Not enough fuel: {failure_counts['not_enough_fuel']}")
+        print(f"Deadline exceeded: {failure_counts['deadline_exceeded']}")
 
     return scheduled_missions

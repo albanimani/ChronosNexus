@@ -346,7 +346,48 @@ class TestMissionScheduling(unittest.TestCase):
         self.assertEqual(spacecraft.current_fuel, 145)
 
 
+    def test_spacecraft_not_available_before_previous_mission_finishes(self):
+        first_route = Route(
+            "Earth", "Mars", 10, 2, 5, 0.1, 100, 0.9, True
+        )
 
+        spacecraft = Spacecraft(
+            "Explorer", "Earth", 100, 200, 150,
+            10, 0.95, 50, [], 0
+        )
+
+        self.galaxy.add_route(first_route)
+        self.galaxy.add_spacecraft(spacecraft)
+
+        first_result = schedule_mission(
+            self.galaxy,
+            self.mission,
+            10
+        )
+
+        self.assertIsNotNone(first_result)
+        self.assertAlmostEqual(spacecraft.available_at, 12.2222222222)
+
+        second_mission = Mission(
+            "Second Delivery",
+            "Mars",
+            "Earth",
+            "food",
+            20,
+            100,
+            1,
+            8,
+            []
+        )
+
+        second_result = schedule_mission(
+            self.galaxy,
+            second_mission,
+            10
+        )
+
+        self.assertIsNone(second_result)
+        
 if __name__ == "__main__":
     unittest.main()
 

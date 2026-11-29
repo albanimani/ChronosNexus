@@ -1,18 +1,21 @@
 
 import random
 import time
+import tracemalloc
 
 from models.galaxy import Galaxy
 from models.planet import Planet
 from models.route import Route
 from models.spacecraft import Spacecraft
 from models.mission import Mission
-import tracemalloc
-from algorithms.route_planning import a_star_search
-from algorithms.resource_allocation import allocate_resources
-from algorithms.mission_scheduling import schedule_missions
+
 from algorithms import route_planning
-from algorithms.resource_allocation import plan_proactive_resource_supply
+from algorithms.route_planning import a_star_search
+from algorithms.resource_allocation import (
+    allocate_resources,
+    plan_proactive_resource_supply
+)
+from algorithms.mission_scheduling import schedule_missions
 
 
 def generate_galaxy(
@@ -106,7 +109,7 @@ def generate_galaxy(
     return galaxy
 
 
-def measure_execution_time(
+def measure_generation_time(
     num_planets,
     num_routes,
     num_spacecraft,
@@ -125,8 +128,8 @@ def measure_execution_time(
 
     execution_time = end_time - start_time
 
-
     return execution_time, galaxy
+
 
 def measure_memory(
     num_planets,
@@ -136,42 +139,48 @@ def measure_memory(
 ):
     tracemalloc.start()
 
-    galaxy = generate_galaxy(
-        num_planets,
-        num_routes,
-        num_spacecraft,
-        num_missions
-    )
+    try:
+        galaxy = generate_galaxy(
+            num_planets,
+            num_routes,
+            num_spacecraft,
+            num_missions
+        )
 
-    weights = {
-        "distance": 1,
-        "fuel": 1,
-        "time": 1,
-        "risk": 1
-    }
+        weights = {
+            "distance": 1,
+            "fuel": 1,
+            "time": 1,
+            "risk": 1
+        }
 
-    a_star_search(
-        galaxy,
-        "Planet-0",
-        f"Planet-{len(galaxy.planets) - 1}",
-        weights
-    )
+        a_star_search(
+            galaxy,
+            "Planet-0",
+            f"Planet-{len(galaxy.planets) - 1}",
+            weights
+        )
 
-    allocate_resources(galaxy, "energy")
+        allocate_resources(galaxy, "energy")
 
-    schedule_missions(
-    galaxy,
-    list(galaxy.missions.values()),
-    0
-)
+        plan_proactive_resource_supply(galaxy, "energy", 10)
 
-    current_memory, peak_memory = tracemalloc.get_traced_memory()
+        schedule_missions(
+            galaxy,
+            list(galaxy.missions.values()),
+            0,
+            show_failures=False
+        )
 
-    tracemalloc.stop()
+        current_memory, peak_memory = tracemalloc.get_traced_memory()
 
-    memory_mb = peak_memory / (1024 * 1024)
+        memory_mb = peak_memory / (1024 * 1024)
 
-    return memory_mb, galaxy
+        return memory_mb, galaxy
+
+    finally:
+        tracemalloc.stop()
+
 
 def measure_route_planning(galaxy):
     weights = {
@@ -196,6 +205,7 @@ def measure_route_planning(galaxy):
 
     return execution_time, result
 
+
 def measure_resource_allocation(galaxy):
     start_time = time.perf_counter()
 
@@ -208,7 +218,9 @@ def measure_resource_allocation(galaxy):
     start_time = time.perf_counter()
 
     proactive_result = plan_proactive_resource_supply(
-        galaxy, "energy", 10
+        galaxy,
+        "energy",
+        10
     )
 
     end_time = time.perf_counter()
@@ -221,6 +233,7 @@ def measure_resource_allocation(galaxy):
         proactive_execution_time,
         proactive_result
     )
+
 
 def measure_mission_scheduling(galaxy):
     missions = list(galaxy.missions.values())
@@ -239,34 +252,44 @@ def measure_mission_scheduling(galaxy):
 
     return execution_time, result, searches
 
+
 def run_benchmarks():
     datasets = {
         "Small": (100, 500, 50, 50),
         "Medium": (1000, 10000, 100, 500),
         "Large": (10000, 100000, 500, 5000)
     }
+
     results = {}
 
     for name, values in datasets.items():
         num_planets, num_routes, num_spacecraft, num_missions = values
-        execution_time, galaxy = measure_execution_time(*values)
+
+        generation_time, galaxy = measure_generation_time(*values)
+
         memory, _ = measure_memory(*values)
+
         route_planning_time, route_result = measure_route_planning(galaxy)
+
         (
             resource_allocation_time,
             allocation_result,
             proactive_resource_time,
             proactive_result
         ) = measure_resource_allocation(galaxy)
+
         scheduling_galaxy = generate_galaxy(*values)
-        mission_scheduling_time, scheduling_result, searches = measure_mission_scheduling(scheduling_galaxy)
+
+        mission_scheduling_time, scheduling_result, searches = (
+            measure_mission_scheduling(scheduling_galaxy)
+        )
 
         results[name] = {
             "planets": len(galaxy.planets),
             "routes": sum(len(r) for r in galaxy.routes.values()),
             "spacecraft": len(galaxy.spacecraft),
             "missions": len(galaxy.missions),
-            "execution_time": execution_time,
+            "generation_time": generation_time,
             "memory_mb": memory,
             "route_planning_time": route_planning_time,
             "route_found": route_result is not None,
@@ -281,6 +304,7 @@ def run_benchmarks():
 
     return results
 
+
 if __name__ == "__main__":
     results = run_benchmarks()
 
@@ -290,5 +314,3 @@ if __name__ == "__main__":
 
         for metric, value in data.items():
             print(f"{metric}: {value}")
-
-
